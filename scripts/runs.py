@@ -78,6 +78,9 @@ def main():
     unfinished = [f"{s.name} is {st}" for s, (st, _) in states.items() if st in ("waiting", "FAILED")]
     if unfinished and not a.partial:
         sys.exit("not saved: " + "; ".join(unfinished) + ". Finish it, or add --partial to save it as it is.")
+    linked = [d for s in stages for d in (s / "output").rglob("*") if d.is_symlink() and d.is_dir()]
+    if linked:
+        sys.exit(f"not saved: {linked[0].relative_to(root).as_posix()} is a link to a folder; replace it with the files themselves")
     files = [(s, f) for s in stages if (s / "output").is_dir()
              for f in sorted((s / "output").rglob("*")) if f.is_file() and not f.name.startswith(".")]
     if not files:

@@ -50,6 +50,11 @@ def tokens(path):
     return None if b"\0" in data[:8192] or data[:5] == b"%PDF-" else (len(data) + 3) // 4
 
 
+def holds_stages(folder):
+    """True for a numbered pipeline (its stages are inside it), which is not a stage itself."""
+    return (folder / "stages").is_dir() or any(STAGE.match(f.parent.name) for f in folder.glob("*/CONTEXT.md"))
+
+
 def main():
     args, limit = sys.argv[1:], 8000
     if "--limit" in args:
@@ -69,7 +74,7 @@ def main():
         parts = stage.relative_to(root).parts
         if not parts or not STAGE.match(stage.name) or any(p.startswith(".") or p in SKIP for p in parts):
             continue
-        if (stage / "stages").is_dir():
+        if holds_stages(stage):
             continue
         total += 1
         files, missing = [contract], []

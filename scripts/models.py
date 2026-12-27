@@ -45,6 +45,11 @@ def model_used(stage):
     return ", then ".join(used)
 
 
+def holds_stages(folder):
+    """True for a numbered pipeline (its stages are inside it), which is not a stage itself."""
+    return (folder / "stages").is_dir() or any(STAGE.match(f.parent.name) for f in folder.glob("*/CONTEXT.md"))
+
+
 def main():
     root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
     if not root.is_dir():
@@ -54,7 +59,7 @@ def main():
         parts = f.relative_to(root).parts[:-1]
         if not parts or not STAGE.match(parts[-1]) or any(p.startswith(".") or p in SKIP for p in parts):
             continue
-        if (f.parent / "stages").is_dir():  # a numbered pipeline in an umbrella, not a stage
+        if holds_stages(f.parent):
             continue
         total += 1
         tier = tier_of(f.read_text(encoding="utf-8-sig", errors="replace"))

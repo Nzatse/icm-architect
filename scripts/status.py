@@ -9,7 +9,7 @@ A stage is a folder named NN_name or NN-name with a CONTEXT.md. Its state comes 
   waiting   no artifact yet (check.md, model.md and dotfiles are not artifacts)
   done      an artifact, and check.md says pass
   done?     an artifact and no check.md: fine if a person checks this stage, so confirm they did
-  FAILED    check.md's first line is anything but pass
+  FAILED    check.md's first line is anything but  pass  or  pass: <note>
 A gate was skipped when a stage has an artifact although an earlier stage is waiting or FAILED.
 """
 import re
@@ -30,6 +30,11 @@ def read(path):
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
+def holds_stages(folder):
+    """True for a numbered pipeline (its stages are inside it), which is not a stage itself."""
+    return (folder / "stages").is_dir() or any(STAGE.match(f.parent.name) for f in folder.glob("*/CONTEXT.md"))
+
+
 def find_pipelines(root):
     """{folder that holds the stages: [stage folders in order]}"""
     found = {}
@@ -38,7 +43,7 @@ def find_pipelines(root):
         parts = stage.relative_to(root).parts
         if not parts or not STAGE.match(stage.name) or any(p.startswith(".") or p in SKIP for p in parts):
             continue
-        if (stage / "stages").is_dir():  # a numbered pipeline in an umbrella, not a stage
+        if holds_stages(stage):
             continue
         found.setdefault(stage.parent, []).append(stage)
     return {k: sorted(found[k], key=lambda s: (int(STAGE.match(s.name).group(1)), s.name)) for k in sorted(found)}
@@ -58,7 +63,7 @@ def state_of(stage):
     check = stage / "output" / "check.md"
     if check.is_file():
         first = next((x.strip() for x in read(check).splitlines() if x.strip()), "")
-        if not re.match(r"^pass\b", first, re.I):
+        if not re.match(r"^pass(\s*$|\s*[:.,;]|\s+[-–—(])", first, re.I):
             return "FAILED", re.sub(r"^fail(ed)?\b:?\s*", "", first, flags=re.I) or "no reason given in check.md"
         return ("done", "") if artifacts(stage) else ("waiting", "check.md says pass, but there is no artifact")
     return ("done?", "no check.md: confirm a person checked it") if artifacts(stage) else ("waiting", "")
