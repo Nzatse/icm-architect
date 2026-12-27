@@ -1,0 +1,26 @@
+# 01_intake - collect the client's facts
+
+One job: fill in the checklist from what the client has already told us.
+
+## Inputs
+- Working (this run): `input/` (the notes, emails and signed agreement)
+- Reference (every run): `../../_shared/checklist.md`
+
+Do NOT load: other clients' runs.
+
+## Model
+Tier: `light` - it copies facts into a fixed list, and a person can compare them with the source. Models per tier: `_shared/models.md` at the workspace root.
+
+## Process
+1. If an input is missing or empty, stop and say which.
+2. Fill in every checklist line, naming the file each fact came from.
+3. Write `missing` where there is no answer. Never infer one.
+4. Where two sources disagree, show both.
+5. End with the missing items as questions for the client.
+
+## Outputs
+- `intake.md` -> `output/`
+- `model.md` -> `output/`, first line `Model used: <exact model name>`
+
+## Check
+The account owner compares it with the sources and gets the missing answers. A person checks this, so stop and ask them. Record their verdict in `check.md` beside the output, first line `pass` or `fail: <why>`, naming who checked; never write a pass they did not give. Put their answers and any condition they set into the output itself, because later stages read that and not `check.md`.

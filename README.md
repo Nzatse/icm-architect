@@ -45,6 +45,7 @@ Then ask your agent to "ICM this", "structure this for agents", or "build me a w
 - `SKILL.md`: the method. Load it first; it routes to the rest.
 - `references/`: the detail, read only when a step needs it.
 - `assets/templates/`: blank starters a workspace copies.
-- `scripts/`: optional standard-library Python 3 that a workspace copies into `_tools/`. They check that links and input paths resolve, draw a workspace (or several) as one interactive graph, generate indexes, check quotes against their sources, list each stage's model tier, show pipeline status and skipped gates, estimate each stage's context, and save finished runs. An agent without a shell can skip them.
+- `scripts/`: optional standard-library Python 3 that a workspace copies into `_tools/`. They check that links and input paths resolve, draw a workspace (or several) as one interactive graph, generate indexes, check quotes against their sources, list each stage's model tier, show pipeline status and skipped gates, estimate each stage's context, save finished runs, log corrections until they earn a rule, and look for names and personal details before sharing. `new.py` creates a workspace.
+- `assets/starters/`: ready-made pipelines (app feature, client onboarding, content production) with blanks for your own facts. An agent without a shell can skip them.
 
 MIT licensed, like the protocol it serves.

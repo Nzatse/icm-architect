@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Draw one or more graph files written by links.py into one viz.html.
 
-    python -I _tools/viz.py graph.jsonl [more.jsonl ...] [-o viz.html]
+    python -I _tools/viz.py graph.jsonl [more.jsonl ...] [-o viz.html] [--no-text]
 
 Writes viz.html beside the first graph file unless -o names another path. Standard library only.
-The page loads cytoscape and marked from jsDelivr, so viewing it needs the internet.
+The page loads cytoscape, marked and DOMPurify from jsDelivr, so viewing it needs the internet. Each
+is pinned by hash, note text is sanitized, and the page may not send data or load remote images.
+viz.html holds the full text of every note it draws. To share it, use --no-text, which keeps only
+paths, titles, types and links, and run privacy.py on the result.
 - A node is a .md file; catalogs and logs (AGENTS.md and its pointers, index.md, _index.md,
   log.md) are left out because they link to everything.
 - Colors follow the frontmatter type, most common type first. The first node shown is the
@@ -62,7 +65,8 @@ def heading_of(path):
 
 def main():
     args = sys.argv[1:]
-    out = None
+    out, no_text = None, "--no-text" in args
+    args = [a for a in args if a != "--no-text"]
     if "-o" in args:
         i = args.index("-o")
         out = Path(args[i + 1]).resolve()
@@ -85,8 +89,9 @@ def main():
             ids[(root / n["node"]).resolve()] = nid
             tags = [t.strip() for t in (n.get("tags") or "").strip("[]").split(",") if t.strip()]
             nodes.append({"data": {"id": nid, "label": n["title"], "type": n["type"] or "untyped",
-                                   "description": n["description"], "tags": tags, "size": 30,
-                                   "resource": Path(os.path.relpath(root / n["node"], out.parent)).as_posix()}})
+                                   "description": "" if no_text else n["description"],
+                                   "tags": [] if no_text else tags, "size": 30,
+                                   "resource": n["node"] if no_text else Path(os.path.relpath(root / n["node"], out.parent)).as_posix()}})
 
     edges = set()
     for root, _, items in graphs:
@@ -109,7 +114,7 @@ def main():
             return m.group(0)
         return LINK.sub(fix, body_of(file))
 
-    bodies = {nid: rewrite(path) for path, nid in ids.items()}
+    bodies = {} if no_text else {nid: rewrite(path) for path, nid in ids.items()}
 
     degree = {}
     for s, t in edges:
@@ -130,9 +135,9 @@ def main():
               "edges": [{"data": {"id": f"{s}__{t}", "source": s, "target": t}} for s, t in sorted(edges)],
               "root": max(degree, key=degree.get) if degree else (nodes[0]["data"]["id"] if nodes else "")}
     data = json.dumps(bundle, ensure_ascii=False).replace("</", "<\\/")
-    html = SHELL.replace("__NAME__", json.dumps(" + ".join(names))).replace("__DATA__", data)
+    html = SHELL.replace("__NAME__", json.dumps(" + ".join(names)).replace("</", "<\\/")).replace("__DATA__", data)
     out.write_text(html, encoding="utf-8", newline="\n")
-    print(f"wrote {out.name}: {len(nodes)} nodes, {len(edges)} edges")
+    print(f"wrote {out.name}: {len(nodes)} nodes, {len(edges)} edges" + (", no note text" if no_text else "; it holds the full text of these notes"))
 
 
 SHELL = r"""<!DOCTYPE html>
@@ -140,8 +145,10 @@ SHELL = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>OKF Bundle Viewer</title>
-<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js" integrity="sha384-J7Q85oZE4GJ/e7+n2aOQsLXfDwwfnA8S2nZAL5BpFsfpCF84zQD7LroZ/dMnLgex" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js" integrity="sha384-NNQgBjjuhtXzPmmy4gurS5X7P4uTt1DThyevz4Ua0IVK5+kazYQI1W27JHjbbxQz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js" integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -520,7 +527,7 @@ window.BUNDLE = __DATA__;
     }
 
     const body = bundle.bodies[conceptId] || "";
-    const html = marked.parse(body, { breaks: false, gfm: true });
+    const html = DOMPurify.sanitize(marked.parse(body, { breaks: false, gfm: true }), { FORBID_TAGS: ["style", "form", "input", "button"] });
     const bodyEl = document.getElementById("detail-body");
     bodyEl.innerHTML = html;
     rewriteInternalLinks(bodyEl);

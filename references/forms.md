@@ -13,7 +13,7 @@ workspace/
 ├─ AGENTS.md               identity + routing table
 ├─ CONTEXT.md              the pipeline in one screen
 ├─ stages/
-│  ├─ 01_research/   {CONTEXT.md, references/, output/}
+│  ├─ 01_research/   {CONTEXT.md, references/, input/, output/}   input/: what this run starts from
 │  ├─ 02_script/     {CONTEXT.md, references/, output/}
 │  └─ 03_production/ {CONTEXT.md, references/, output/}
 ├─ _shared/                factory: voice.md, design-system.md

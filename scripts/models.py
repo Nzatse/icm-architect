@@ -20,7 +20,7 @@ except Exception:
     pass
 
 TIERS = ("script", "light", "standard", "deep")
-SKIP = {"node_modules", "_archive", "_runs", "_templates", "raw", "output"}
+SKIP = {"node_modules", "_archive", "_runs", "_templates", "raw", "input", "output"}
 STAGE = re.compile(r"^\d+[_-]")
 TIER = re.compile(r"^\s*(?:[-*]\s+)?Tier:\s*`?([^\s`]+)`?", re.I)
 

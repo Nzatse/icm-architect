@@ -21,7 +21,7 @@ try:
 except Exception:
     pass
 
-SKIP = {"node_modules", "_archive", "_runs", "_templates", "raw", "output"}
+SKIP = {"node_modules", "_archive", "_runs", "_templates", "raw", "input", "output"}
 STAGE = re.compile(r"^(\d+)[_-]")
 NOT_ARTIFACTS = {"check.md", "model.md"}
 
@@ -100,7 +100,8 @@ def main():
         if not blocker:
             print("  next: every stage has output; save the run with runs.py")
         else:
-            print(f"  next: {'fix' if blocker[1] == 'FAILED' else 'run'} {blocker[0].name}")
+            print(f"  next: fix what failed {blocker[0].name}'s check, in the stage that caused it, then rerun from there"
+                  if blocker[1] == "FAILED" else f"  next: run {blocker[0].name}")
     print(f"{sum(map(len, pipelines.values()))} stages, {problems} problem(s)")
     sys.exit(1 if problems else 0)
 

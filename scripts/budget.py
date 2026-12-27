@@ -20,7 +20,7 @@ try:
 except Exception:
     pass
 
-SKIP = {"node_modules", "_archive", "_runs", "_templates", "raw", "output"}
+SKIP = {"node_modules", "_archive", "_runs", "_templates", "raw", "input", "output"}
 STAGE = re.compile(r"^\d+[_-]")
 TICK = re.compile(r"`([^`\n]+)`")
 

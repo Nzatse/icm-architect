@@ -1,0 +1,27 @@
+# 03_welcome-pack - prepare what the client receives
+
+One job: write the welcome message and first-weeks plan.
+
+## Inputs
+- Working (this run): `../02_scope/output/scope.md`
+- Reference (every run): `../../_shared/voice.md`
+- Reference (every run): `../../_shared/service.md`
+
+Do NOT load: the intake notes. Internal remarks must not reach the client.
+
+## Model
+Tier: `standard` - the scope sets the content and voice.md the tone. Models per tier: `_shared/models.md` at the workspace root.
+
+## Process
+1. If an input is missing or empty, stop and say which.
+2. Write the welcome message: what happens next, who does it, by when.
+3. Write the first-weeks plan from the scope's milestones.
+4. List what the client needs to send or grant us, with how to do it safely.
+5. Promise nothing that is not in the scope.
+
+## Outputs
+- `welcome-pack.md` -> `output/`
+- `model.md` -> `output/`, first line `Model used: <exact model name>`
+
+## Check
+The account owner reads it as the client would, then sends it themselves. A person checks this, so stop and ask them. Record their verdict in `check.md` beside the output, first line `pass` or `fail: <why>`, naming who checked; never write a pass they did not give. Put their answers and any condition they set into the output itself, because later stages read that and not `check.md`.
