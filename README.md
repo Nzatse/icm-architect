@@ -16,6 +16,8 @@ Two modes:
 
 Every ICM is built from three primitives: a **sequence** (numbered steps, each one's output the next one's input), a **shelf** (a folder of same-shaped files), and a **catalog** (a small file that points down). The forms are recipes over them: **Pipeline**, **Record library**, **Knowledge bundle** (including one built from transcripts and research, with every quote checked against its source), **Context map**, and **System map**. They nest.
 
+Every stage names a **model tier** (script, light, standard, deep), so easy work runs on a cheaper model and only moves up if it fails its check.
+
 Every step ends at a **check** (a person, a script, or a small model) so a wrong turn is caught before the next step amplifies it. Every result is validated with the **walk test**: an agent with no memory must orient, act, and report status from the files alone.
 
 The workspaces it builds are plain folders and markdown with `AGENTS.md` as the entry file, the name most agents read by default; tools that look for another name get a one-line pointer to it. Nothing in a workspace depends on one vendor.
@@ -43,6 +45,6 @@ Then ask your agent to "ICM this", "structure this for agents", or "build me a w
 - `SKILL.md`: the method. Load it first; it routes to the rest.
 - `references/`: the detail, read only when a step needs it.
 - `assets/templates/`: blank starters a workspace copies.
-- `scripts/`: optional standard-library Python 3 that a workspace copies into `_tools/`. They check that links and input paths resolve, draw a workspace (or several) as one interactive graph, generate indexes, and check quotes against their sources. An agent without a shell can skip them.
+- `scripts/`: optional standard-library Python 3 that a workspace copies into `_tools/`. They check that links and input paths resolve, draw a workspace (or several) as one interactive graph, generate indexes, check quotes against their sources, list each stage's model tier, show pipeline status and skipped gates, estimate each stage's context, and save finished runs. An agent without a shell can skip them.
 
 MIT licensed, like the protocol it serves.

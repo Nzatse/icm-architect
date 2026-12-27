@@ -35,6 +35,9 @@ One job: write the script from the research output.
 
 Do NOT load: other stages' references, earlier runs, the whole `_shared/` folder.
 
+## Model
+Tier: `standard` - drafting inside a fixed structure; a person checks it.
+
 ## Process
 1. If an input is missing or empty, stop and say which.
 2. Draft to the structure in structure.md, in the tone of voice.md.
@@ -42,18 +45,19 @@ Do NOT load: other stages' references, earlier runs, the whole `_shared/` folder
 
 ## Outputs
 - `script_draft.md` -> `output/`
+- `model.md` -> `output/`
 
 ## Check
 A person reads the draft aloud and confirms the argument order survived from research. Edit in place; the next stage reads whatever is here.
 ```
 
-Rules: inputs are exact backticked paths, split working vs reference. The process is numbered and short; constraints live in L3 files, not restated here, and a step that is code names its command. Commands run from the workspace root and say `python`; use `python3` or `py` where that is the name. Exactly one check, stated as something a person, a script or a small model does, never a vague "review". A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`.
+Rules: inputs are exact backticked paths, split working vs reference. The process is numbered and short; constraints live in L3 files, not restated here, and a step that is code names its command. Commands run from the workspace root and say `python`; use `python3` or `py` where that is the name. The tier is one of four and never a model name ([models.md](models.md)). Exactly one check, stated as something a person, a script or a small model does, never a vague "review". A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`.
 
 ## Naming
 
 - The entry file is `AGENTS.md`. A tool that reads another name gets a one-line pointer, never a second copy (syntax as of October 2026): `CLAUDE.md` holds `@AGENTS.md` for Claude Code; `GEMINI.md` holds `@./AGENTS.md` for Gemini CLI; anything else gets a file that says "Read AGENTS.md first."
 - Stage folders: `NN_kebab-name` (`01_research`). Ordinal-only prefixes (`00-tracker.md`) for ordered files inside a folder.
-- Underscore folders are about the workspace, not of the work, and sort to the top: `_shared/` (the factory), `_templates/`, `_tools/` (scripts), `_meta/` (schema and rules), `_archive/`.
+- Underscore folders are about the workspace, not of the work, and sort to the top: `_shared/` (the factory), `_templates/`, `_tools/` (scripts), `_meta/` (schema and rules), `_runs/` (saved finished runs), `_archive/` (dead files).
 - Records and nodes: kebab-case slugs for machine-facing files, or Title Case where a person browses daily (an Obsidian vault). Pick one per workspace and write the choice into the schema; drift between schema and files is the most common decay.
 - Typed content files may prefix their type: `data-customer-list.md`.
 - Templates are blank, named for what they produce, and live together: `_templates/pilot-brief.md`.
@@ -69,4 +73,4 @@ Rules: inputs are exact backticked paths, split working vs reference. The proces
 
 ## Keeping steps small
 
-A step's full context (entry file, contract, references, inputs) should stay under about 8,000 tokens. That keeps every load auditable. A monolithic everything-prompt for the same pipeline typically runs 30k–50k tokens, most of it irrelevant to the current step; ICM never loads those tokens rather than compressing them later. If a step's context balloons, split the stage, tighten the Inputs list, or push detail down into an L3 file the contract points at but doesn't inline.
+A step's full context (entry file, contract, references, inputs) should stay under about 8,000 tokens. That keeps every load auditable, and `_tools/budget.py` estimates it per stage. A monolithic everything-prompt for the same pipeline typically runs 30k–50k tokens, most of it irrelevant to the current step; ICM never loads those tokens rather than compressing them later. If a step's context balloons, split the stage, tighten the Inputs list, or push detail down into an L3 file the contract points at but doesn't inline.

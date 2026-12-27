@@ -10,6 +10,9 @@ One job: {the single thing this stage does}.
 
 Do NOT load: {anything an eager agent would wrongly pull in: other stages' references, prior runs, the whole `_shared/` folder}.
 
+## Model
+Tier: `{script | light | standard | deep}` - {why this is the lowest tier the check below can support}. Models per tier: `_shared/models.md` at the workspace root.
+
 ## Process
 1. If an input is missing or empty, stop and say which.
 2. {Transform, following the reference constraints. A step that is code names its command, run from the workspace root: Run `python _tools/{script}.py {args}`.}
@@ -17,6 +20,7 @@ Do NOT load: {anything an eager agent would wrongly pull in: other stages' refer
 
 ## Outputs
 - `{artifact}.md` -> `output/`
+- `model.md` -> `output/`, first line `Model used: <exact model name>`
 
 {For a shelf of notes instead of a stage: the notes this folder holds and the sections each must carry, from `_meta/schema.md`.}
 

@@ -18,13 +18,15 @@ workspace/
 │  └─ 03_production/ {CONTEXT.md, references/, output/}
 ├─ _shared/                factory: voice.md, design-system.md
 ├─ _tools/                 scripts the stages call
+├─ _runs/                  finished runs, one dated folder each (written by runs.py)
 └─ setup/questionnaire.md  configures the factory once
 ```
 
 **Defining moves:**
 - Handoff = one stage's `output/` is the next stage's input. A person (or the stage's named check) reads the file in between; the next stage reads whatever is there.
 - Each contract carries a "load this / do NOT load that" inputs list.
-- `status` is answered by scanning `stages/*/output/` for files and any `check.md` verdicts.
+- `status` is answered by scanning `stages/*/output/` for files and any `check.md` verdicts; `_tools/status.py` does it and flags a stage that ran before the one ahead of it passed.
+- A finished run is saved before the next one starts: `python -I _tools/runs.py NAME --clear` copies every `output/` to `_runs/YYYY-MM-DD_name/`, verifies the copies, then empties the outputs. Saved runs are never edited and never loaded as inputs; a good one can be copied to a stage's `examples/`.
 - Stage boundaries sit where the person naturally pauses to check. Surfacing the judgment call (an outline, a structural plan) as an editable file *before* the expensive downstream work is the whole trick: correction is cheapest at the earliest check.
 - Several pipelines that share one brand or voice (an Umbrella) each keep their own entry file and share no state except the factory at the root. The root entry file routes by task ("a talking-head video: 03; animating a diagram: 05") and holds nothing else.
 

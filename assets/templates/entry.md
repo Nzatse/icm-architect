@@ -7,9 +7,10 @@
 | Folder | What it holds |
 |---|---|
 | `stages/` | the pipeline, in execution order |
-| `_shared/` | factory: rules and reference that never change per run |
+| `_shared/` | factory: rules and reference that never change per run; `models.md` says which model runs each tier |
 | `_templates/` | blank starters: new work is a copy, not a blank page |
 | `_tools/` | scripts the stages call; `links.py` checks every link and input path |
+| `_runs/` | finished runs, dated; never edited, never loaded as inputs |
 | `setup/` | one-time factory configuration |
 
 ## Route by what just happened
@@ -18,9 +19,12 @@
 |---|---|---|
 | starting a new run | [01_{name}](stages/01_{name}/CONTEXT.md) | the stage's check |
 | {previous stage} passed its check | next numbered stage | the stage's check |
-| asked for status | scan `stages/*/output/` and any `check.md` | report what exists |
+| asked for status | run `python -I _tools/status.py` (or scan `stages/*/output/` and any `check.md`) | report what exists |
+| the last stage passed its check | run `python -I _tools/runs.py {run-name} --clear` once the owner agrees | the run is in `_runs/` |
 | setting up for a new user | [questionnaire](setup/questionnaire.md) | answers written to `_shared/` |
 
 ## The one rule
 
 Nothing moves to the next stage until the last one's check passes.
+
+Before running a stage, read the tier under `## Model` in its contract and run it on that tier's model (`_shared/models.md`), in a subagent if your tool allows it.
