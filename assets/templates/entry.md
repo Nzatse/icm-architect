@@ -31,4 +31,6 @@
 
 Nothing moves to the next stage until the last one's check passes.
 
+Open only the files a stage's contract names: other stages' files may hold things that must not reach its output.
+
 Before running a stage, read the tier under `## Model` in its contract and run it on that tier's model (`_shared/models.md`), in a subagent if your tool allows it.

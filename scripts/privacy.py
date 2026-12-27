@@ -2,7 +2,7 @@
 """Look for blocked phrases and personal details before a workspace, or part of it, is shared.
 
 Copy to _tools/ in a workspace and run from anywhere:
-    python -I _tools/privacy.py [PATH] [--details] [--all]
+    python -I _tools/privacy.py [PATH] [--details] [--all] [--allow N,N]
 PATH is a file or folder to share; it defaults to the folder that holds _tools/. Exit 1 on any hit.
 Standard library only. Reads only; changes nothing.
 
@@ -10,6 +10,7 @@ Phrases come from _meta/keep-out.txt in the workspace that holds PATH: one per l
 any case. File and folder names are checked too. Reads text files of any type, and Word, Excel and
 PowerPoint files. Files it cannot read (PDFs, images, archives) are listed: check those by eye.
   --details   also look for email addresses, phone-like numbers, and what look like keys or passwords
+  --allow     skip these lines of keep-out.txt, such as a client's own name in a letter to that client
   --all       include raw/ folders, which are skipped by default because names are allowed there
 _meta/, _tools/, .git/ and node_modules/ are always skipped: never share _meta/keep-out.txt.
 A hit names the line in keep-out.txt, not the phrase. This cannot catch synonyms, misspellings, or a
@@ -33,7 +34,8 @@ DETAILS = [
     ("a phone-like number", re.compile(r"(?<![\w.:/-])(?:\+\d[\d ().-]{7,16}\d|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4})(?![\w-])")),
     ("what looks like a key or password", re.compile(
         r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk|pk|rk)[-_][\w-]{16,}|\bgh[pousr]_\w{20,}|\bAKIA[0-9A-Z]{16}\b|"
-        r"\b(?:password|passwd|secret|api[_-]?key|token)\b[\"']?\s*[:=]\s*[\"']?[^\s\"'{}<>]{8,}", re.I)),
+        r"\b(?:password|passwd|secret|api[_-]?key|token)\b[\"']?\s*[:=]\s*[\"']?[^\s\"'{}<>]{8,}|"
+        r"\b(?:password|passwd|passcode|pwd)\b[^\n:=]{0,40}?(?:\bis\b|[:=])\s*[\"']?(?=\S*[\d!#$%&*@^])[^\s\"'{}<>]{5,}", re.I)),
 ]
 
 
@@ -73,8 +75,15 @@ def text_of(path):
 
 
 def main():
-    flags = {a for a in sys.argv[1:] if a.startswith("--")}
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv, allowed = sys.argv[1:], set()
+    if "--allow" in argv:
+        i = argv.index("--allow")
+        if i + 1 >= len(argv) or not re.fullmatch(r"\d+(,\d+)*", argv[i + 1]):
+            sys.exit("--allow needs line numbers from keep-out.txt, such as 7,8")
+        allowed = {int(n) for n in argv[i + 1].split(",")}
+        del argv[i:i + 2]
+    flags = {a for a in argv if a.startswith("--")}
+    args = [a for a in argv if not a.startswith("--")]
     if flags - {"--details", "--all"} or len(args) > 1:
         sys.exit(__doc__)
     target = Path(args[0]).resolve() if args else Path(__file__).resolve().parent.parent
@@ -83,6 +92,9 @@ def main():
     phrases = load_phrases(workspace_of(target))
     if not phrases:
         print("warning: no phrases found in _meta/keep-out.txt, so no names are being checked")
+    if allowed:
+        phrases = [(i, p) for i, p in phrases if i not in allowed]
+        print(f"allowed: keep-out.txt line {', '.join(map(str, sorted(allowed)))}")
     skip = SKIP if "--all" in flags else SKIP | {"raw"}
 
     base = target if target.is_dir() else target.parent

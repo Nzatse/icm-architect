@@ -13,13 +13,16 @@ Tier: `light` - it copies facts into a fixed list, and a person can compare them
 
 ## Process
 1. If an input is missing or empty, stop and say which.
-2. Fill in every checklist line, naming the file each fact came from.
-3. Write `missing` where there is no answer. Never infer one.
-4. Where two sources disagree, show both.
-5. End with the missing items as questions for the client.
+2. Run `python -I _tools/privacy.py stages/01_intake/input --details`. If it or your own reading finds a password, key, card or bank number, do not copy it anywhere: stop, name the file and line, and ask the account owner to replace it with `[removed]` and have the client change it. Names, emails and phone numbers are expected here and do not stop the stage.
+3. Fill in every checklist line, naming the file each fact came from.
+4. Write `missing` where there is no answer. Never infer one.
+5. Where two sources disagree, show both.
+6. Put private remarks about the client, and any offer nobody has approved, in `internal.md` and nowhere else.
+7. End `intake.md` with the missing items as questions for the client. Ask only what the client can answer.
 
 ## Outputs
 - `intake.md` -> `output/`
+- `internal.md` -> `output/`: remarks, unapproved offers and questions for our own side
 - `model.md` -> `output/`, first line `Model used: <exact model name>`
 
 ## Check
